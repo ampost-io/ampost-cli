@@ -200,6 +200,16 @@ describe("ampost post", () => {
       [["Hi", "-p", "bluesky", "--link", "ampost.io"], /--link must be an http/],
       [["Hi", "there", "-p", "bluesky"], /Too many arguments/],
       [["Hi", "--text-file", "x.md", "-p", "bluesky"], /not both/],
+      [["Hi", "-p", "youtube", "-o", "madeForKids=false"], /platform\.field=value/],
+      [["Hi", "-p", "youtube", "-o", "youtube.madeForkids=false"], /Unknown option youtube\.madeForkids\. youtube options: .*madeForKids/],
+      [["Hi", "-p", "youtube", "-o", "myspace.text=x"], /Unknown platform "myspace"/],
+      [["Hi", "-p", "youtube", "-o", "youtube.madeForKids=maybe"], /true or false/],
+      [["Hi", "-p", "instagram", "-o", "instagram.thumbOffset=1.5"], /whole number/],
+      [["Hi", "-p", "x", "-o", "x.thread=nope"], /takes JSON/],
+      [["Hi", "-p", "x", "--options", "[]"], /JSON object keyed by platform/],
+      [["Hi", "-p", "x", "--options", "{}", "--options-file", "o.json"], /--options or --options-file, not both/],
+      [["Hi", "-p", "x", "-t", "2/", "--thread-file", "t.json"], /--thread or --thread-file, not both/],
+      [["Hi", "-p", "x", "--media-fit", "stretch"], /--media-fit must be one of pad, crop, none/],
     ];
     for (const [argv, message] of bad) {
       const r = await cli(["post", ...argv], { fetch: api.fetch });
@@ -207,6 +217,52 @@ describe("ampost post", () => {
       assert.match(r.stderr, message, argv.join(" "));
     }
     assert.equal(api.calls.length, 0);
+  });
+
+  it("sends platform options with typed values, a thread and the media fit", async () => {
+    const { body } = await postBody([
+      "Demo",
+      "-p",
+      "youtube,x,discord",
+      "-o",
+      "youtube.madeForKids=false",
+      "-o",
+      "youtube.title=Product demo, part 1",
+      "-o",
+      "youtube.tags=demo, launch",
+      "--option",
+      "x.text=Short for X",
+      "-o",
+      "discord.poll={\"question\":\"Ship it?\"}",
+      "-o",
+      "youtube.categoryId=22",
+      "-t",
+      "2/ More",
+      "-t",
+      "3/ Even more, with a comma",
+      "--media-fit",
+      "crop",
+    ]);
+    assert.deepEqual(body.options, {
+      youtube: { madeForKids: false, title: "Product demo, part 1", tags: ["demo", "launch"], categoryId: "22" },
+      twitter: { text: "Short for X" },
+      discord: { poll: { question: "Ship it?" } },
+    });
+    assert.deepEqual(body.thread, [{ text: "2/ More" }, { text: "3/ Even more, with a comma" }]);
+    assert.equal(body.mediaFit, "crop");
+  });
+
+  it("reads --options or --options-file, then applies each --option over it", async () => {
+    const file = join(tempDir(), "options.json");
+    writeFileSync(file, JSON.stringify({ x: { text: "From file" }, instagram: { shareToFeed: true } }));
+    const fromFile = await postBody(["Hi", "-p", "x,instagram", "--options-file", file, "-o", "instagram.shareToFeed=no"]);
+    assert.deepEqual(fromFile.body.options, { twitter: { text: "From file" }, instagram: { shareToFeed: false } });
+    const inline = await postBody(["Hi", "-p", "youtube", "--options", '{"youtube":{"privacyStatus":"unlisted"}}', "-o", "youtube.madeForKids=1"]);
+    assert.deepEqual(inline.body.options, { youtube: { privacyStatus: "unlisted", madeForKids: true } });
+    const items = [{ text: "2/", media: [{ url: "https://example.com/a.jpg", type: "image" }] }];
+    const threadFile = join(tempDir(), "thread.json");
+    writeFileSync(threadFile, JSON.stringify(items));
+    assert.deepEqual((await postBody(["Hi", "-p", "bluesky", "--thread-file", threadFile])).body.thread, items);
   });
 
   it("parses schedule times and media types", () => {

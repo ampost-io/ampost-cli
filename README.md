@@ -92,6 +92,34 @@ ampost post "Launch day" -p bluesky,threads --wait
 `telegram`, `discord`, `linkedin` and `tiktok`, from your default platform set. Use `--platform-set <id>`
 (repeatable) for other sets; `ampost platform-sets list` shows them.
 
+## Platform options, threads and media fit
+
+Every per-platform setting of the API (`options.<platform>.<field>`) has a flag: `-o platform.field=value`,
+repeatable. `x` works as `twitter`. Booleans take `true`/`false`, lists `a,b` or a JSON array, and
+threads, Discord embeds and polls and Instagram user tags take JSON.
+
+```sh
+# YouTube needs madeForKids; a title and privacy are optional
+ampost post "Our product in 60 seconds" -p youtube -m ./demo.mp4 \
+  -o youtube.title="Product demo" -o youtube.madeForKids=false -o youtube.privacyStatus=unlisted -o youtube.tags=demo,launch
+
+# Different text per platform, and an Instagram Reel shared to the feed
+ampost post "Long caption" -p instagram,x -o x.text="Short for X" -o instagram.placement=reel -o instagram.shareToFeed=true
+
+# A thread (X, Threads, Bluesky): each -t replies to the one before
+ampost post "1/ What we shipped this week" -p x,bluesky -t "2/ Dark mode" -t "3/ Faster uploads"
+
+# All options as one JSON object, or a file; -o is applied over it
+ampost post "Hi" -p discord --options '{"discord":{"username":"Release bot"}}'
+ampost post "Hi" -p youtube -m ./demo.mp4 --options-file options.json --thread-file thread.json
+
+# Media outside a platform's aspect ratio: pad (default), crop or none
+ampost post "Wide photo" -p instagram -m ./wide.jpg --media-fit crop
+```
+
+The fields, their values and which platforms need them are in the
+[platform reference](https://ampost.io/docs?ref=github#platforms).
+
 ## Managing posts
 
 ```sh

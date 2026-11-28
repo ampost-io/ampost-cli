@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import type { Ampost, MediaInput, Post, PostsCreateBody, PostValidation } from "ampost";
 import type { Command, Context, Input } from "../cli.js";
 import { EXIT, UsageError, type ExitCode } from "../errors.js";
+import { addOption, parseOptionsObject, type PlatformOptions } from "../platform-options.js";
 import { date, fields, oneLine, pageNote, table } from "../format.js";
 import {
   checkPlatform,
@@ -43,6 +44,12 @@ export const post: Command = {
     "dry-run": { type: "boolean", help: "Check the post with the API's validator; create nothing" },
     wait: { type: "boolean", short: "w", help: "When publishing now: wait for the result (exit 10 if a platform failed)" },
     "wait-timeout": { type: "string", value: "SECONDS", help: "How long --wait waits (default 600)" },
+    option: { type: "string", short: "o", multiple: true, value: "PLATFORM.FIELD=VALUE", help: "A platform option, e.g. youtube.madeForKids=false" },
+    options: { type: "string", value: "JSON", help: "Platform options as one JSON object: '{\"youtube\":{\"title\":\"Demo\"}}'" },
+    "options-file": { type: "string", value: "PATH", help: "Platform options from a JSON file" },
+    thread: { type: "string", short: "t", multiple: true, value: "TEXT", help: "A follow-up post replying to the one before (X, Threads, Bluesky); repeat for more" },
+    "thread-file": { type: "string", value: "PATH", help: "Thread items as a JSON array: [{\"text\":\"...\",\"media\":[...]}]" },
+    "media-fit": { type: "string", value: "pad|crop|none", help: "How media outside a platform's aspect ratio is fitted (default pad)" },
     metadata: { type: "string", value: "JSON", help: "Your own JSON object, returned on the post and in webhooks" },
     "idempotency-key": { type: "string", value: "KEY", help: "Run the same command again with the same key: no duplicate post" },
   },
@@ -54,6 +61,12 @@ Examples:
   ampost post --text-file notes.md -p threads --queue
   echo "Built by a script" | ampost post --text-file - -p bluesky --wait --json
   ampost post "Check me" -p x,bluesky --dry-run
+  ampost post "Demo" -p youtube -m ./demo.mp4 -o youtube.title="Product demo" -o youtube.madeForKids=false -o youtube.privacyStatus=unlisted
+  ampost post "1/ What we shipped" -p x,bluesky -t "2/ Dark mode" -t "3/ Faster uploads"
+  ampost post "Hi" -p instagram,threads -o threads.text="Hi, Threads" --options-file options.json
+
+--option sets options.<platform>.<field> (x works as twitter); booleans take true/false, lists a,b
+or a JSON array, threads, embeds and polls JSON. --option is applied over --options/--options-file.
 
 Local --media files are uploaded first, also with --dry-run, so the check covers them.
 Platform rules (lengths, media types, first comments): https://ampost.io/docs?ref=cli#platforms`,
@@ -97,6 +110,9 @@ export async function buildPost(ctx: Context, input: Input): Promise<PostsCreate
   const media = await resolveMedia(ctx, sources, altTexts);
   const firstComment = string(input, "first-comment");
   const metadata = parseMetadata(string(input, "metadata"));
+  const options = await platformOptions(input);
+  const thread = await threadItems(input);
+  const mediaFit = oneOf(input, "media-fit", ["pad", "crop", "none"] as const);
 
   return {
     text,
@@ -104,9 +120,52 @@ export async function buildPost(ctx: Context, input: Input): Promise<PostsCreate
     ...(media.length && { media }),
     ...(link !== undefined && { linkUrl: link }),
     ...(firstComment !== undefined && { firstComment }),
+    ...(thread && { thread }),
+    ...(mediaFit && { mediaFit }),
+    ...(options && { options: options as PostsCreateBody["options"] }),
     ...(metadata && { metadata }),
     ...scheduleFields(input),
   };
+}
+
+/** `--options`/`--options-file`, then each `--option` over them; undefined when none is given. */
+async function platformOptions(input: Input): Promise<PlatformOptions | undefined> {
+  const inline = string(input, "options");
+  const file = string(input, "options-file");
+  if (inline !== undefined && file !== undefined) throw new UsageError("Use --options or --options-file, not both");
+  let options: PlatformOptions | undefined;
+  if (inline !== undefined) options = parseOptionsObject("--options", inline);
+  if (file !== undefined) options = parseOptionsObject(`--options-file ${file}`, await readJsonFile(file, "--options-file"));
+  for (const assignment of repeated(input, "option")) options = addOption(options ?? {}, assignment);
+  return options;
+}
+
+/** `--thread` texts, or the items of `--thread-file`. */
+async function threadItems(input: Input): Promise<PostsCreateBody["thread"] | undefined> {
+  const texts = repeated(input, "thread");
+  const file = string(input, "thread-file");
+  if (texts.length && file !== undefined) throw new UsageError("Use --thread or --thread-file, not both");
+  if (texts.length) return texts.map((text) => ({ text }));
+  if (file === undefined) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await readJsonFile(file, "--thread-file"));
+  } catch (error) {
+    if (error instanceof UsageError) throw error;
+    throw new UsageError(`--thread-file ${file} must be a JSON array of {"text", "media"} items`);
+  }
+  if (!Array.isArray(parsed) || parsed.some((item) => !item || typeof item !== "object")) {
+    throw new UsageError(`--thread-file ${file} must be a JSON array of {"text", "media"} items`);
+  }
+  return parsed as PostsCreateBody["thread"];
+}
+
+async function readJsonFile(file: string, what: string): Promise<string> {
+  try {
+    return await readFile(file, "utf8");
+  } catch (error) {
+    throw new UsageError(`Cannot read ${what} ${file}: ${(error as NodeJS.ErrnoException).code ?? (error as Error).message}`);
+  }
 }
 
 /** The text from `given` (the argument, or `--text`), `--text-file`, or stdin for `-`. */
