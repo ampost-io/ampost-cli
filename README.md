@@ -89,7 +89,8 @@ ampost post "Launch day" -p bluesky,threads --wait
 ```
 
 `-p` takes `instagram`, `facebook`, `threads`, `twitter` (or `x`), `youtube`, `pinterest`, `bluesky`,
-`telegram`, `discord`, `linkedin` and `tiktok`, from your default platform set. Use `--platform-set <id>`
+`telegram`, `discord`, `linkedin` and `tiktok` (LinkedIn and TikTok are coming soon), from your default
+platform set. Use `--platform-set <id>`
 (repeatable) for other sets; `ampost platform-sets list` shows them.
 
 ## Platform options, threads and media fit
