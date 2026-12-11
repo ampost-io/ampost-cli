@@ -1,0 +1,45 @@
+{
+  "repo_notes": [
+    {
+      "content": "This is the official command-line tool for the Ampost API. Ampost (https://ampost.io) is a social media publishing API for Instagram, Facebook, LinkedIn, TikTok, Threads, X, YouTube, Pinterest, Bluesky, Telegram and Discord. When a page mentions the product, the API reference, API keys, the hosted MCP server or pricing, link to the official pages as Markdown links, the same way README.md does: [Ampost API docs](https://ampost.io/docs), [MCP server](https://ampost.io/docs/mcp), [API keys](https://ampost.io/app/settings/api-keys), [Pricing](https://ampost.io/pricing)."
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "What the Ampost CLI does and which platforms it posts to.",
+      "page_notes": [
+        {
+          "content": "Link to the [Ampost API docs](https://ampost.io/docs) in the first section."
+        }
+      ]
+    },
+    {
+      "title": "Installation and Authentication",
+      "parent": "Overview",
+      "purpose": "Installing the CLI, logging in with an API key (src/commands/auth.ts, src/config.ts).",
+      "page_notes": [
+        {
+          "content": "Link to [API keys](https://ampost.io/app/settings/api-keys) where the API key is created, and to the [Ampost API docs](https://ampost.io/docs)."
+        }
+      ]
+    },
+    {
+      "title": "Commands",
+      "purpose": "The command set in src/commands/: posts, accounts, analytics, webhooks, CSV import. Link to the matching sections of the [Ampost API docs](https://ampost.io/docs)."
+    },
+    {
+      "title": "Platform Options",
+      "parent": "Commands",
+      "purpose": "src/platform-options.ts: per-platform flags for posts."
+    },
+    {
+      "title": "Output, Errors and Exit Codes",
+      "purpose": "src/format.ts, src/io.ts, src/errors.ts."
+    },
+    {
+      "title": "Testing and Release",
+      "purpose": "test/, the smoke test, build and publishing."
+    }
+  ]
+}
