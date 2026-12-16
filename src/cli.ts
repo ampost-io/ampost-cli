@@ -225,8 +225,8 @@ function parse(command: Command, args: string[]): Input {
 export function mainHelp(): string {
   const width = Math.max(...COMMANDS.map((c) => c.name.length)) + 2;
   return [
-    "ampost: publish and schedule posts on Instagram, Facebook, Threads, X, YouTube, Pinterest, Bluesky,",
-    "Telegram and Discord from your shell. Docs: https://ampost.io/docs?ref=cli",
+    "ampost: publish and schedule posts on Instagram, Facebook, Threads, TikTok, X, YouTube, Pinterest,",
+    "Bluesky, Telegram and Discord from your shell. Docs: https://ampost.io/docs?ref=cli",
     "",
     "Usage: ampost <command> [options] [--json]",
     "",
