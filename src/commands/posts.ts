@@ -436,8 +436,7 @@ export const postsDiscard: Command = {
   help: "The post stays readable with status `discarded`, and its uploaded media is deleted. A partly\npublished post stops retrying; what went out stays. A published post cannot be discarded (exit 7):\ntake it down with `ampost posts unpublish`.",
   async run(ctx, input) {
     const client = await ctx.client();
-    // DELETE /api/posts/{postId}. posts.delete() is the SDK's name for it up to ampost 0.3.x (posts.discard() after).
-    const discarded = await client.posts.delete(id(input.positionals[0], "The post id"));
+    const discarded = await client.posts.discard(id(input.positionals[0], "The post id"));
     return { data: discarded, text: postText(discarded, "Discarded") };
   },
 };
