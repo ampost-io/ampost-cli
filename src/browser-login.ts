@@ -147,6 +147,7 @@ export async function browserLogin(options: BrowserLoginOptions): Promise<Browse
     return await new Promise<BrowserLoginResult>((resolve, reject) => {
       let redirectUri = "";
       let settled = false;
+      let exchanging = false;
       const finish = (error: Error | null, result?: BrowserLoginResult) => {
         if (settled) return;
         settled = true;
@@ -165,7 +166,7 @@ export async function browserLogin(options: BrowserLoginOptions): Promise<Browse
           send(response, 400, "Wrong login", "This answer is not for the running `ampost auth login`.");
           return;
         }
-        if (settled) {
+        if (settled || exchanging) {
           send(response, 409, "Already done", "This login has finished. Go back to the terminal.");
           return;
         }
@@ -185,6 +186,7 @@ export async function browserLogin(options: BrowserLoginOptions): Promise<Browse
           finish(new BrowserLoginError("The browser answered without a code.", "LOGIN_FAILED"));
           return;
         }
+        exchanging = true;
         exchange(options, appUrl, { code, code_verifier: verifier, redirect_uri: redirectUri }).then(
           (result) => {
             send(response, 200, "Signed in to the Ampost CLI", "You can close this tab and go back to the terminal.");
