@@ -3,7 +3,7 @@ import { accountsDisconnect, accountsGet, accountsList, platformSetsList } from 
 import { analyticsFollowers, analyticsOverview, analyticsPosts } from "./analytics.js";
 import { authLogin, authLogout, authStatus, login, logout, status } from "./auth.js";
 import { importCsv } from "./import-csv.js";
-import { post, postsDelete, postsEditPublished, postsGet, postsList, postsPublish, postsRetry, postsUnpublish } from "./posts.js";
+import { post, postsDiscard, postsEditPublished, postsGet, postsList, postsPublish, postsRetry, postsUnpublish } from "./posts.js";
 import {
   webhooksCreate,
   webhooksDeliveries,
@@ -31,7 +31,7 @@ export const COMMANDS: Command[] = [
   postsGet,
   postsPublish,
   postsRetry,
-  postsDelete,
+  postsDiscard,
   postsUnpublish,
   postsEditPublished,
   importCsv,

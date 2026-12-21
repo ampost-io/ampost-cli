@@ -426,14 +426,17 @@ export const postsRetry: Command = {
   },
 };
 
-export const postsDelete: Command = {
-  name: "posts delete",
+export const postsDiscard: Command = {
+  name: "posts discard",
+  // The old name keeps working, unlisted in help (the API operation posts_delete became posts_discard).
+  aliases: ["posts delete"],
   summary: "Discard a post before it publishes: a draft, scheduled, queued or failed post",
   args: "<post-id>",
   positionals: { min: 1, max: 1 },
   help: "The post stays readable with status `discarded`, and its uploaded media is deleted. A partly\npublished post stops retrying; what went out stays. A published post cannot be discarded (exit 7):\ntake it down with `ampost posts unpublish`.",
   async run(ctx, input) {
     const client = await ctx.client();
+    // DELETE /api/posts/{postId}. posts.delete() is the SDK's name for it up to ampost 0.3.x (posts.discard() after).
     const discarded = await client.posts.delete(id(input.positionals[0], "The post id"));
     return { data: discarded, text: postText(discarded, "Discarded") };
   },

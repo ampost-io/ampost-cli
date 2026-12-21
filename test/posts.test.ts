@@ -326,11 +326,24 @@ describe("ampost posts", () => {
     const api = fakeApi({
       [`DELETE /api/posts/${IDS.post}`]: [reply(postFixture({ status: "discarded" })), apiError(409, "INVALID_STATUS_TRANSITION", "A published post cannot be changed.")],
     });
-    const r = await cli(["posts", "delete", IDS.post], { fetch: api.fetch });
+    const r = await cli(["posts", "discard", IDS.post], { fetch: api.fetch });
     assert.equal(r.code, EXIT.OK);
     assert.match(r.stdout, /discarded/);
-    const again = await cli(["posts", "delete", IDS.post], { fetch: api.fetch });
+    const again = await cli(["posts", "discard", IDS.post], { fetch: api.fetch });
     assert.equal(again.code, EXIT.CONFLICT);
+  });
+
+  it("keeps `posts delete` as an unlisted alias of `posts discard`", async () => {
+    const api = fakeApi({ [`DELETE /api/posts/${IDS.post}`]: reply(postFixture({ status: "discarded" })) });
+    const viaAlias = await cli(["posts", "delete", IDS.post, "--json"], { fetch: api.fetch });
+    assert.equal(viaAlias.code, EXIT.OK);
+    assert.equal(viaAlias.stderr, "");
+    assert.equal(JSON.parse(viaAlias.stdout).status, "discarded");
+    assert.equal(api.calls.length, 1);
+    const help = await cli(["--help"], {});
+    assert.match(help.stdout, /posts discard/);
+    assert.doesNotMatch(help.stdout, /posts delete/);
+    assert.match((await cli(["posts", "delete", "--help"], {})).stdout, /^ampost posts discard:/);
   });
 
   it("unpublishes a post, and exits 10 while an account still has it", async () => {

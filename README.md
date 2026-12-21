@@ -144,7 +144,7 @@ ampost posts list --platform threads --search "launch" --all
 ampost posts get <post-id>
 ampost posts publish <post-id> --wait                # publish a draft or scheduled post now
 ampost posts retry <post-id> --wait                  # retry the failed platforms
-ampost posts delete <post-id>                         # discard a draft, scheduled, queued or failed post
+ampost posts discard <post-id>                        # discard a draft, scheduled, queued or failed post
 ampost posts unpublish <post-id>                      # delete a published post from the platforms
 ampost posts edit-published <post-id> --text "Fixed"  # replace a published post's text on the platforms
 ampost import-csv week.csv --dry-run && ampost import-csv week.csv --idempotency-key week-48
