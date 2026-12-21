@@ -25,7 +25,7 @@ export const EXIT = {
   ERROR: 1,
   /** Wrong command, option or argument. Nothing was sent to the API. */
   USAGE: 2,
-  /** No API key, or the API refused it (401). Run `ampost login` or set AMPOST_API_KEY. */
+  /** No API key, or the API refused it (401). Run `ampost auth login` or set AMPOST_API_KEY. */
   AUTH: 3,
   /** The key lacks a scope or platform set, or the plan lacks the feature (403). */
   FORBIDDEN: 4,
@@ -131,7 +131,7 @@ export function errorText(error: unknown): string {
       for (const issue of issues.slice(0, 20)) lines.push(`  - ${issueText(issue)}`);
       if (issues.length > 20) lines.push(`  ... and ${issues.length - 20} more (use --json for all)`);
     }
-    if (error instanceof AuthenticationError) lines.push("Run `ampost login` or set AMPOST_API_KEY.");
+    if (error instanceof AuthenticationError) lines.push("Run `ampost auth login` or set AMPOST_API_KEY.");
     if (error instanceof RateLimitError && error.retryAfterSeconds !== undefined) {
       lines.push(`Try again in ${error.retryAfterSeconds} s.`);
     }

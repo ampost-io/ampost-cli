@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 export type Env = Record<string, string | undefined>;
 
-/** What `ampost login` stores. */
+/** What `ampost auth login` and `ampost login` store. */
 export interface Config {
   apiKey?: string;
   /** Set when the key was saved for another API host (AMPOST_BASE_URL at login). */

@@ -1,7 +1,7 @@
 import type { Command } from "../cli.js";
 import { accountsDisconnect, accountsGet, accountsList, platformSetsList } from "./accounts.js";
 import { analyticsFollowers, analyticsOverview, analyticsPosts } from "./analytics.js";
-import { login, logout, status } from "./auth.js";
+import { authLogin, authLogout, authStatus, login, logout, status } from "./auth.js";
 import { importCsv } from "./import-csv.js";
 import { post, postsDelete, postsEditPublished, postsGet, postsList, postsPublish, postsRetry, postsUnpublish } from "./posts.js";
 import {
@@ -16,6 +16,9 @@ import {
 
 /** In the order `ampost --help` lists them. */
 export const COMMANDS: Command[] = [
+  authLogin,
+  authStatus,
+  authLogout,
   login,
   logout,
   status,
@@ -46,6 +49,7 @@ export const COMMANDS: Command[] = [
 
 /** Command groups: `ampost <group>` alone prints the group's help. */
 export const GROUPS: Record<string, string> = {
+  auth: "sign in through the browser, check the key in use, sign out",
   accounts: "connected social accounts",
   "platform-sets": "platform sets (one account per platform each)",
   posts: "list, read, publish, retry, discard, unpublish and edit published posts (create them with `ampost post`)",

@@ -1,13 +1,11 @@
-import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { Ampost, VERSION as SDK_VERSION } from "ampost";
 import { COMMANDS, GROUPS } from "./commands/index.js";
 import { resolveCredentials, type Env } from "./config.js";
 import { CliError, errorJson, errorText, EXIT, UsageError, type ExitCode } from "./errors.js";
+import { VERSION } from "./version.js";
 
-export const VERSION: string = (
-  JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }
-).version;
+export { VERSION } from "./version.js";
 
 /** Everything the CLI touches outside itself, so tests can replace it. */
 export interface Deps {
@@ -16,6 +14,10 @@ export interface Deps {
   /** For tests and proxies. Default: the global fetch. */
   fetch?: typeof fetch;
   sleep(ms: number): Promise<void>;
+  /** Opens a URL in the browser (`ampost auth login`); false when it could not. Default: none, print only. */
+  openUrl?(url: string): Promise<boolean>;
+  /** This machine's name, for the key `ampost auth login` makes. Default: os.hostname(). */
+  hostname?: string;
 }
 
 export interface Io {
@@ -54,7 +56,7 @@ export interface Output {
 export interface Context {
   deps: Deps;
   json: boolean;
-  /** An API client with the key from AMPOST_API_KEY or `ampost login`. */
+  /** An API client with the key from AMPOST_API_KEY, `ampost auth login` or `ampost login`. */
   client(): Promise<Ampost>;
   /** Progress for people, on stderr; silent with `--json`. */
   progress(message: string): void;
@@ -121,7 +123,7 @@ function context(deps: Deps, json: boolean): Context {
       const credentials = await resolveCredentials(deps.env);
       if (!credentials) {
         throw new CliError(
-          "No API key. Run `ampost login`, or set AMPOST_API_KEY. Create a key at https://ampost.io/app/settings/api-keys?ref=cli",
+          "No API key. Run `ampost auth login` (opens the browser), or set AMPOST_API_KEY. Keys: https://ampost.io/app/settings/api-keys?ref=cli",
           EXIT.AUTH,
           "MISSING_API_KEY",
         );
@@ -238,7 +240,8 @@ export function mainHelp(): string {
     "  -h, --help     Help for any command: ampost post --help",
     "  -v, --version  Print the version",
     "",
-    "Authentication: `ampost login`, or the AMPOST_API_KEY environment variable (it wins over the login).",
+    "Authentication: `ampost auth login` (browser), `ampost login` (paste a key), or the AMPOST_API_KEY",
+    "environment variable (it wins over a saved login).",
     "",
     exitCodesHelp(),
   ].join("\n");

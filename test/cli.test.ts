@@ -119,7 +119,7 @@ describe("API errors and exit codes", () => {
     const api = fakeApi({});
     const r = await cli(["accounts", "list"], { env: { AMPOST_API_KEY: undefined }, fetch: api.fetch });
     assert.equal(r.code, EXIT.AUTH);
-    assert.match(r.stderr, /ampost login/);
+    assert.match(r.stderr, /ampost auth login/);
     assert.equal(api.calls.length, 0);
   });
 

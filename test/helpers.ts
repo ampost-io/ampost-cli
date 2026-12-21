@@ -76,6 +76,11 @@ export interface RunOptions {
   stdin?: string;
   tty?: boolean;
   secret?: string;
+  /** The "browser" for `ampost auth login`. */
+  openUrl?: (url: string) => Promise<boolean>;
+  hostname?: string;
+  /** Sees stderr as it is written. */
+  onStderr?: (text: string) => void;
 }
 
 export const KEY = "amp_live_testkey_0123456789abcdef";
@@ -89,12 +94,17 @@ export async function cli(argv: string[], options: RunOptions = {}) {
     env: { AMPOST_API_KEY: KEY, AMPOST_CONFIG_DIR: tempDir(), ...options.env },
     io: {
       stdout: (text) => void (stdout += text),
-      stderr: (text) => void (stderr += text),
+      stderr: (text) => {
+        stderr += text;
+        options.onStderr?.(text);
+      },
       stdinIsTTY: options.tty ?? options.stdin === undefined,
       readStdin: async () => options.stdin ?? "",
       promptSecret: async () => options.secret ?? "",
     },
     ...(options.fetch && { fetch: options.fetch }),
+    ...(options.openUrl && { openUrl: options.openUrl }),
+    hostname: options.hostname ?? "test-host",
     sleep: async (ms) => void slept.push(ms),
   };
   const code = await run(argv, deps);
