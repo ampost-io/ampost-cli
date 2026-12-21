@@ -17,11 +17,10 @@ npm install -g ampost-cli    # or install the `ampost` command
 
 ## Quick start
 
-Create an API key in [Setup → API keys](https://ampost.io/app/settings/api-keys?ref=github) and
-connect Bluesky and Threads in the [dashboard](https://ampost.io/app?ref=github). Then:
+Connect Bluesky and Threads in the [dashboard](https://ampost.io/app?ref=github). Then:
 
 ```sh
-ampost login                                  # paste the key; it is checked, then saved
+ampost auth login                             # approve in the browser; the key is saved
 ampost accounts list
 ampost post "Hello from the Ampost CLI 👋" -p bluesky,threads
 ```
@@ -43,8 +42,20 @@ Add `--wait` to wait until every platform has published and print the links.
 
 ## Authentication
 
-`ampost login` reads the key from a hidden prompt, or from stdin when stdin is not a terminal, checks
-it against the API and saves it, readable by you only, in `config.json` in your config directory:
+`ampost auth login` signs in through the browser. It opens Ampost's consent page, where you pick the
+workspace and Publish and read or Read only (`--read-only` preselects it), and on approval Ampost creates
+an API key named `Ampost CLI (<hostname>)` and hands it to the command, which saves it. The key never
+shows on screen, and you can see and revoke it in
+[Setup → API keys](https://ampost.io/app/settings/api-keys?ref=github) like any other.
+
+- The answer comes back only to `http://127.0.0.1:<port>/callback`, a one-off local server, and the
+  code it carries is single-use, expires in five minutes and only works with this run's PKCE verifier.
+- `--no-browser` (on a server or over SSH) prints the URL to open on any device instead; the browser
+  must still reach this computer's `127.0.0.1`, so use SSH port forwarding or `ampost login` there.
+- `ampost login` takes a key you created yourself: it reads it from a hidden prompt, or from stdin when
+  stdin is not a terminal, and checks it against the API.
+
+Both save the key, readable by you only, in `config.json` in your config directory:
 
 | OS | Directory |
 | --- | --- |
@@ -53,8 +64,10 @@ it against the API and saves it, readable by you only, in `config.json` in your 
 | Windows | `%APPDATA%\ampost` |
 
 `AMPOST_CONFIG_DIR` changes the directory. `AMPOST_API_KEY`, when set, is used instead of the saved key,
-which is the simplest setup for CI and agents. `ampost status` shows which key is in use and
-`ampost logout` deletes the saved one. There is no `--api-key` flag, so keys stay out of shell history.
+which is the simplest setup for CI and agents. `ampost auth status` shows which key is in use (the
+environment or the saved file) and its workspace, and `ampost auth logout` deletes the saved key (revoke it
+in Setup → API keys to disable it everywhere). `ampost status` and `ampost logout` do the same. There is
+no `--api-key` flag, so keys stay out of shell history.
 
 A key has [scopes](https://ampost.io/docs?ref=github#scopes): a Read only key can list but not post.
 
@@ -163,7 +176,7 @@ ampost webhooks update <webhook-id> --disable
 
 With `--json` (anywhere on the command line) every command prints exactly one JSON document on stdout:
 the API's response, or an error. Progress goes to stderr, and no command but `ampost login` on a
-terminal asks for input.
+terminal asks for input (`ampost auth login` waits for the browser).
 
 ```json
 { "error": { "code": "VALIDATION_FAILED", "message": "...", "status": 400, "details": { ... }, "requestId": "req_...", "exitCode": 6 } }
@@ -220,9 +233,10 @@ and errors name the field that failed. Agents that speak MCP can use the hosted
 
 | Variable | Use |
 | --- | --- |
-| `AMPOST_API_KEY` | API key; overrides the one saved by `ampost login` |
+| `AMPOST_API_KEY` | API key; overrides the one saved by `ampost auth login` or `ampost login` |
 | `AMPOST_BASE_URL` | API host, default `https://api.ampost.io` |
-| `AMPOST_CONFIG_DIR` | Where `ampost login` saves the key |
+| `AMPOST_CONFIG_DIR` | Where `ampost auth login` and `ampost login` save the key |
+| `AMPOST_APP_URL` | Web app for `ampost auth login`, default `https://ampost.io` |
 
 ## Development
 
