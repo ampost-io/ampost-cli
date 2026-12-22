@@ -1,7 +1,7 @@
 {
   "name": "ampost-cli",
-  "version": "0.4.0",
-  "description": "The ampost command: publish and schedule posts on Instagram, Facebook, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and Discord from your shell, scripts and AI agents.",
+  "version": "0.4.1",
+  "description": "The ampost command: publish and schedule posts on Instagram, Facebook, LinkedIn, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and Discord from your shell, scripts and AI agents.",
   "license": "MIT",
   "author": "Ampost (https://ampost.io)",
   "homepage": "https://ampost.io/docs?ref=npm",

@@ -1,6 +1,6 @@
 # Ampost CLI
 
-`ampost` posts to Instagram, Facebook, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and
+`ampost` posts to Instagram, Facebook, LinkedIn, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and
 Discord from your terminal, a shell script or an AI agent, through the [Ampost API](https://ampost.io/docs?ref=github).
 
 - Publish now, schedule, add to a posting queue or save a draft, with local images and videos
@@ -102,7 +102,7 @@ ampost post "Launch day" -p bluesky,threads --wait
 ```
 
 `-p` takes `instagram`, `facebook`, `threads`, `tiktok`, `twitter` (or `x`), `youtube`, `pinterest`,
-`bluesky`, `telegram`, `discord` and `linkedin` (LinkedIn is coming soon), from your default
+`bluesky`, `telegram`, `discord` and `linkedin`, from your default
 platform set. A TikTok post needs `-o tiktok.privacyLevel=...` (one of the account's
 `privacyLevelOptions` in `ampost accounts list --json`) and `-o tiktok.consent=true` (you agree to
 TikTok's Music Usage Confirmation), with media uploaded from a local file. Use `--platform-set <id>`
