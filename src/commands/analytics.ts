@@ -46,7 +46,8 @@ export const analyticsOverview: Command = {
   ampost analytics --from 2026-11-01 --to 2026-11-30 --platform instagram
   ampost analytics --json | jq '.totals.metrics'
 
-Metrics a platform does not report are shown as - (null in JSON). Discord has no analytics.`,
+Metrics a platform does not report are shown as - (null in JSON). LinkedIn and Discord have no
+analytics.`,
   async run(ctx, input) {
     const client = await ctx.client();
     const result = await client.analytics.getOverview({ ...range(input), ...filters(input) });
